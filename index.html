@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b16">
+<meta name="description" content="Play the aladNgames offline arcade: Sky Flap, Road Hopper, Neon Hoppers, and Red Light Green Light.">
+<title>aladNgames</title>
+<style>
+:root{color-scheme:dark;--bg:#080b16;--panel:#11182b;--line:#26324d;--cyan:#55e6ff;--pink:#ff62c7;--lime:#b7ff72}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3154 0,transparent 55%),var(--bg);color:#f5f7ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:28px 18px 16px;text-align:center}
+h1{font-size:clamp(34px,9vw,58px);letter-spacing:-2px;margin:0;font-weight:950}
+h1 span{color:var(--cyan)}
+header p{color:#9ba9c5;margin:7px 0 0}
+.wrap{width:min(900px,100%);margin:auto;padding:10px 16px 36px}
+.tag{display:inline-block;border:1px solid #35506b;border-radius:30px;padding:5px 11px;color:var(--cyan);font-size:12px;letter-spacing:1px;margin:8px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.card{background:linear-gradient(145deg,#151e34,#0e1424);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 35px #0005}
+.art{height:112px;border-radius:14px;display:grid;place-items:center;font-size:55px;background:linear-gradient(135deg,#172e4a,#24204a);margin-bottom:14px}
+.card h2{margin:0 0 5px}
+.card p{color:#aab6ce;font-size:14px;min-height:40px;margin:0 0 14px}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(90deg,#36cde9,#8c7bff);color:#07101d;font-weight:850;font-size:15px;width:100%;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.btn.secondary{background:#202b43;color:#eaf2ff;border:1px solid #3a4a69}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.topline strong{font-size:14px;color:#b8c6df}
+.gamebox{display:none;background:#10182a;border:1px solid #34415f;border-radius:20px;padding:14px;margin-top:18px}
+.gamebox.show{display:block}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gamehead h2{margin:0;font-size:20px}
+.gamehead button{width:auto;padding:8px 12px}
+.stage{height:min(56vh,430px);min-height:280px;border-radius:14px;overflow:hidden;background:linear-gradient(#111e38,#17284a);position:relative;margin-top:12px;touch-action:none}
+.road-controls{display:none;position:absolute;top:12px;right:12px;z-index:3;gap:7px;flex-direction:column}
+.road-controls.show{display:flex}
+.road-controls button{width:48px;height:44px;border:1px solid #55e6ff;border-radius:12px;background:#10182add;color:#fff;font-size:24px;font-weight:900;touch-action:manipulation;box-shadow:0 3px 14px #0007}
+.road-controls button:active{background:#36cde9;color:#07101d}
+.game-overlay{display:none;position:absolute;inset:0;z-index:5;background:#050a16d9;align-items:center;justify-content:center;padding:20px;text-align:center}
+.game-overlay.show{display:flex}
+.overlay-panel{width:min(100%,330px);padding:24px 20px;border:1px solid #496080;border-radius:18px;background:linear-gradient(145deg,#172641,#0d1425);box-shadow:0 18px 55px #0009}
+.overlay-panel h3{font-size:30px;margin:0 0 8px}
+.overlay-panel p{color:#c0cce0;margin:0 0 18px}
+.overlay-panel button{max-width:220px}
+.light-controls{display:none;margin-top:12px;gap:8px;flex-direction:column;align-items:center}
+.light-controls.show{display:flex}
+.light-controls button{max-width:320px;min-height:54px;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none}
+.light-controls small{color:#aab6ce;text-align:center}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.hint{text-align:center;color:#aab6ce;font-size:13px;margin:10px 0 2px;min-height:20px}
+.score{color:var(--lime)}
+.foot{text-align:center;color:#6f7d99;font-size:12px;margin-top:26px}
+@media(max-width:520px){header{padding-top:20px}.wrap{padding-inline:12px}.gamebox{padding:11px}.stage{height:52vh;min-height:280px}}
+</style>
+</head>
+<body>
+<header><div class="tag">YOUR OFFLINE ARCADE</div><h1>alad<span>N</span>games</h1><p>Pick a game. Beat your best. Play anywhere.</p></header>
+<main class="wrap">
+  <div class="topline"><strong>🎮 THE ARCADE</strong><strong>Best scores save on this device</strong></div>
+  <section class="games" id="cards">
+    <article class="card"><div class="art">🐤</div><h2>Sky Flap</h2><p>Tap to flap through the gaps. How far can you fly?</p><button class="btn" onclick="startGame('flap')">PLAY NOW</button></article>
+    <article class="card"><div class="art">🚦</div><h2>Road Hopper</h2><p>Hop across busy lanes and avoid the traffic.</p><button class="btn" onclick="startGame('road')">PLAY NOW</button></article>
+    <article class="card"><div class="art">🟩</div><h2>Neon Hoppers</h2><p>Jump between platforms and keep climbing.</p><button class="btn" onclick="startGame('hop')">PLAY NOW</button></article>
+    <article class="card"><div class="art">🚦</div><h2>Red Light, Green Light</h2><p>Hold GO to move. Stop fast when the narrator calls RED LIGHT!</p><button class="btn" onclick="startGame('light')">PLAY NOW</button></article>
+  </section>
+  <section class="gamebox" id="gamebox" aria-live="polite">
+    <div class="gamehead"><h2 id="gameTitle">Game</h2><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary" id="pauseBtn" onclick="togglePause()" disabled>PAUSE</button><button class="btn secondary" onclick="closeGame()">← Games</button></div></div>
+    <div class="topline"><strong>Score: <span class="score" id="score">0</span></strong><strong>Best: <span id="best">0</span></strong></div>
+    <div class="stage" id="stage"><canvas id="canvas" aria-label="Game area"></canvas><div class="road-controls" id="roadControls" aria-label="Road Hopper movement"><button type="button" id="roadUp" aria-label="Move up">↑</button><button type="button" id="roadDown" aria-label="Move down">↓</button></div><div class="game-overlay" id="gameOverlay" aria-live="assertive"><div class="overlay-panel"><h3 id="overlayTitle">GAME OVER</h3><p id="overlayText">Try again!</p><button class="btn" id="overlayAction" type="button" onclick="overlayAction()">RETRY</button></div></div></div>
+    <div class="light-controls" id="lightControls"><button class="btn" id="goBtn" type="button">HOLD TO GO</button><small>Press and hold GO to move. Release when you hear RED LIGHT.</small></div>
+    <p class="hint" id="hint">Tap or press Space to play.</p>
+    <button class="btn" id="startBtn" onclick="begin()">START GAME</button>
+  </section>
+  <div class="foot">aladNgames · Made for fun · Works offline after the page is saved</div>
+</main>
+<script>
+'use strict';
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const ui = {
+  cards: document.getElementById('cards'),
+  gamebox: document.getElementById('gamebox'),
+  title: document.getElementById('gameTitle'),
+  score: document.getElementById('score'),
+  best: document.getElementById('best'),
+  hint: document.getElementById('hint'),
+  start: document.getElementById('startBtn'),
+  roadControls: document.getElementById('roadControls'),
+  pause: document.getElementById('pauseBtn'),
+  overlay: document.getElementById('gameOverlay'),
+  overlayTitle: document.getElementById('overlayTitle'),
+  overlayText: document.getElementById('overlayText'),
+  overlayAction: document.getElementById('overlayAction'),
+  lightControls: document.getElementById('lightControls'),
+  go: document.getElementById('goBtn')
+};
+
+let mode = 'flap';
+let running = false;
+let paused = false;
+let pauseStartedAt = 0;
+let rafId = 0;
+let score = 0;
+let player = {};
+let items = [];
+let tick = 0;
+let lastFrame = 0;
+let nextSpawn = 0;
+let scoreClock = 0;
+let dragging = false;
+let nextPlatformId = 1;
+let lightState = 'green';
+let lightChangeAt = 0;
+let lightDeadline = 0;
+let lightMoving = false;
+let lightPlayerX = 0;
+let lightStartX = 0;
+let lightFinishX = 0;
+let lightLastMessage = '';
+const titles = {flap:'Sky Flap', road:'Road Hopper', hop:'Neon Hoppers', light:'Red Light, Green Light'};
+const bestKey = game => `aladNgames-${game}`;
+
+function readBest(game) {
+  try { return Number(localStorage.getItem(bestKey(game)) || 0) || 0; }
+  catch (_) { return 0; }
+}
+function writeBest(game, value) {
+  try { localStorage.setItem(bestKey(game), String(value)); }
+  catch (_) { /* The game remains playable when storage is unavailable. */ }
+}
+function canvasSize() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+  const width = Math.max(1, Math.round(rect.width));
+  const height = Math.max(1, Math.round(rect.height));
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {width, height};
+}
+function gameDimensions() {
+  return {width: canvas.clientWidth, height: canvas.clientHeight};
+}
+function startGame(selectedMode) {
+  if (!titles[selectedMode]) return;
+  stopLoop();
+  mode = selectedMode;
+  ui.cards.style.display = 'none';
+  ui.gamebox.classList.add('show');
+  ui.title.textContent = titles[mode];
+  ui.roadControls.classList.toggle('show', mode === 'road');
+  ui.lightControls.classList.toggle('show', mode === 'light');
+  ui.overlay.classList.remove('show');
+  ui.pause.disabled = true;
+  ui.pause.textContent = 'PAUSE';
+  ui.best.textContent = readBest(mode);
+  ui.score.textContent = '0';
+  ui.start.style.display = 'block';
+  ui.start.textContent = 'START GAME';
+  ui.hint.textContent = mode === 'flap'
+    ? 'Tap the game or press Space / ↑ to flap.'
+    : mode === 'road'
+      ? 'Use the ↑ and ↓ buttons in the top-right corner, or your keyboard arrow keys.'
+      : mode === 'hop'
+        ? 'Drag your finger or mouse left and right. The hopper automatically bounces on the floor and platforms.'
+        : 'Hold GO to move forward. When the narrator says RED LIGHT, release GO within half a second.';
+  const {width, height} = canvasSize();
+  drawIntro(width, height);
+}
+function stopLoop() {
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+  running = false;
+  paused = false;
+  lightMoving = false;
+  dragging = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
+}
+function closeGame() {
+  stopLoop();
+  ui.gamebox.classList.remove('show');
+  ui.cards.style.display = 'grid';
+  ui.overlay.classList.remove('show');
+}
+function begin() {
+  stopLoop();
+  const {width, height} = canvasSize();
+  score = 0;
+  tick = 0;
+  lastFrame = 0;
+  nextSpawn = mode === 'flap' ? 68 : 42;
+  scoreClock = 0;
+  nextPlatformId = 1;
+  items = [];
+  paused = false;
+  lightMoving = false;
+  ui.overlay.classList.remove('show');
+  ui.pause.disabled = false;
+  ui.pause.textContent = 'PAUSE';
+  if (mode === 'hop') {
+    const floorY = height - 12;
+    player = {x: width / 2, y: floorY - 28, vy: 0, width: 28, height: 28};
+    items.push({x:0, y:floorY, w:width, h:12, floor:true, scored:true, id:0});
+    let previousY = floorY;
+    let previousX = width / 2;
+    for (let i = 1; i <= 6; i++) {
+      const gap = 80 + Math.random() * 7;
+      const platformWidth = 66;
+      const maxShift = Math.min(105, Math.max(35, width * 0.28));
+      const x = clamp(previousX + (Math.random() * 2 - 1) * maxShift, 4, width - platformWidth - 4);
+      previousY -= gap;
+      items.push({x, y:previousY, w:platformWidth, h:9, scored:false, jumpPad:Math.random()<0.14, id:nextPlatformId++});
+      previousX = x + platformWidth / 2;
+    }
+  } else if (mode === 'flap') {
+    player = {x:Math.max(48, width * 0.22), y:height * 0.46, vy:0, radius:12};
+  } else if (mode === 'road') {
+    player = {x:Math.max(45, width * 0.18), lane:2};
+  } else if (mode === 'light') {
+    lightStartX = width * 0.12;
+    lightFinishX = width * 0.88;
+    lightPlayerX = lightStartX;
+    lightState = 'green';
+    lightDeadline = 0;
+    lightChangeAt = performance.now() + 1800 + Math.random() * 1200;
+    lightLastMessage = 'GREEN LIGHT! Hold GO to move.';
+    player = {};
+    ui.hint.textContent = lightLastMessage;
+  }
+  ui.score.textContent = '0';
+  ui.start.style.display = 'none';
+  running = true;
+  ui.pause.disabled = false;
+  ui.go.disabled = false;
+  ui.go.textContent = 'HOLD TO GO';
+  rafId = requestAnimationFrame(loop);
+}
+function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+function addScore(amount = 1) {
+  score += amount;
+  ui.score.textContent = String(score);
+}
+function finishGame() {
+  if (!running) return;
+  stopLoop();
+  const best = Math.max(readBest(mode), score);
+  if (score > readBest(mode)) writeBest(mode, score);
+  ui.best.textContent = String(best);
+  ui.start.style.display = 'none';
+  ui.pause.disabled = true;
+  ui.pause.textContent = 'PAUSE';
+  ui.go.disabled = true;
+  ui.go.textContent = 'HOLD TO GO';
+  ui.overlayTitle.textContent = 'GAME OVER';
+  ui.overlayText.textContent = `Your score: ${score} · Best: ${best}`;
+  ui.overlayAction.textContent = 'RETRY';
+  ui.overlayAction.dataset.action = 'retry';
+  ui.overlay.classList.add('show');
+  ui.hint.textContent = 'Game over! Tap RETRY to play again.';
+}
+function overlayAction() {
+  if (ui.overlayAction.dataset.action === 'resume') {
+    togglePause();
+  } else {
+    begin();
+  }
+}
+function togglePause() {
+  if (!running && !paused) return;
+  if (!paused) {
+    paused = true;
+    pauseStartedAt = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    lightMoving = false;
+    if (ui.go) { ui.go.textContent = 'HOLD TO GO'; ui.go.disabled = true; }
+    ui.pause.textContent = 'RESUME';
+    ui.overlayTitle.textContent = 'PAUSED';
+    ui.overlayText.textContent = 'Take a break. Your game is waiting.';
+    ui.overlayAction.textContent = 'RESUME';
+    ui.overlayAction.dataset.action = 'resume';
+    ui.overlay.classList.add('show');
+  } else {
+    const pausedFor = Math.max(0, performance.now() - pauseStartedAt);
+    if (mode === 'light') {
+      lightChangeAt += pausedFor;
+      if (lightDeadline) lightDeadline += pausedFor;
+    }
+    paused = false;
+    if (ui.go) ui.go.disabled = false;
+    ui.pause.textContent = 'PAUSE';
+    ui.overlay.classList.remove('show');
+    lastFrame = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+}
+function drawIntro(width, height) {
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = '#dceaff';
+  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Ready when you are!', width / 2, height / 2);
+  ctx.textBaseline = 'alphabetic';
+}
+function loop(timestamp) {
+  if (!running || paused) return;
+  const dt = lastFrame ? clamp((timestamp - lastFrame) / 16.667, 0.5, 2) : 1;
+  lastFrame = timestamp;
+  tick += dt;
+  const {width, height} = gameDimensions();
+  ctx.clearRect(0, 0, width, height);
+  if (mode === 'flap') updateFlap(width, height, dt);
+  else if (mode === 'road') updateRoad(width, height, dt);
+  else if (mode === 'hop') updateHop(width, height, dt);
+  else if (mode === 'light') updateLight(width, height, dt, timestamp);
+  if (running && !paused) rafId = requestAnimationFrame(loop);
+}
+
+/* SKY FLAP */
+function flapNow() {
+  if (running && mode === 'flap') player.vy = -5.9;
+}
+function updateFlap(width, height, dt) {
+  ctx.fillStyle = '#142644';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#253b60';
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath();
+    ctx.arc((i * 91 - tick * 1.1 + width + 70) % (width + 70), 35 + (i % 3) * 37, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  while (tick >= nextSpawn) {
+    const gap = Math.min(148, Math.max(126, height * 0.34));
+    const topLimit = Math.max(24, height - gap - 42);
+    const top = 24 + Math.random() * Math.max(1, topLimit - 24);
+    items.push({x:width + 20, top, gap, passed:false});
+    nextSpawn += 92;
+  }
+  player.vy += 0.25 * dt;
+  player.y += player.vy * dt;
+  ctx.fillStyle = '#55e6ff';
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(player.x + 4, player.y - 4, 4, 0, Math.PI * 2);
+  ctx.fill();
+  for (const pipe of items) {
+    pipe.x -= 2.7 * dt;
+    const pipeWidth = 48;
+    ctx.fillStyle = '#b7ff72';
+    ctx.fillRect(pipe.x, 0, pipeWidth, pipe.top);
+    ctx.fillRect(pipe.x, pipe.top + pipe.gap, pipeWidth, height - pipe.top - pipe.gap);
+    ctx.fillRect(pipe.x - 4, pipe.top - 12, pipeWidth + 8, 12);
+    ctx.fillRect(pipe.x - 4, pipe.top + pipe.gap, pipeWidth + 8, 12);
+    if (!pipe.passed && pipe.x + pipeWidth < player.x) {
+      pipe.passed = true;
+      addScore();
+    }
+    const overlapsX = player.x + player.radius > pipe.x && player.x - player.radius < pipe.x + pipeWidth;
+    const hitsPipe = player.y - player.radius < pipe.top || player.y + player.radius > pipe.top + pipe.gap;
+    if (overlapsX && hitsPipe) finishGame();
+  }
+  items = items.filter(pipe => pipe.x > -60);
+  if (player.y - player.radius < 0 || player.y + player.radius > height) finishGame();
+}
+
+/* ROAD HOPPER */
+function changeLane(direction) {
+  if (!running || mode !== 'road') return;
+  player.lane = clamp(player.lane + direction, 0, 3);
+}
+function updateRoad(width, height, dt) {
+  ctx.fillStyle = '#17253d';
+  ctx.fillRect(0, 0, width, height);
+  const laneHeight = height / 4;
+  for (let i = 1; i < 4; i++) {
+    ctx.strokeStyle = '#8292ad';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([18, 16]);
+    ctx.beginPath();
+    ctx.moveTo(0, i * laneHeight);
+    ctx.lineTo(width, i * laneHeight);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  while (tick >= nextSpawn) {
+    items.push({x:width + 35, lane:Math.floor(Math.random() * 4), speed:3 + Math.random() * 1.3});
+    nextSpawn += 54;
+  }
+  for (const car of items) {
+    car.x -= car.speed * dt;
+    const carY = car.lane * laneHeight + laneHeight / 2;
+    const carW = 36;
+    const carH = 21;
+    ctx.fillStyle = '#ff62c7';
+    roundRect(ctx, car.x, carY - carH / 2, carW, carH, 6);
+    ctx.fillStyle = '#f5f7ff';
+    roundRect(ctx, car.x + 8, carY - carH / 2 + 4, 13, 7, 2);
+    ctx.fillStyle = '#11182b';
+    ctx.beginPath();
+    ctx.arc(car.x + 8, carY + carH / 2 - 1, 4, 0, Math.PI * 2);
+    ctx.arc(car.x + 29, carY + carH / 2 - 1, 4, 0, Math.PI * 2);
+    ctx.fill();
+    const playerY = player.lane * laneHeight + laneHeight / 2;
+    const overlaps = car.x < player.x + 13 && car.x + carW > player.x - 13;
+    if (overlaps && car.lane === player.lane) finishGame();
+  }
+  items = items.filter(car => car.x > -55);
+  const playerY = player.lane * laneHeight + laneHeight / 2;
+  ctx.font = '30px system-ui, Apple Color Emoji, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🧍', player.x, playerY);
+  ctx.textBaseline = 'alphabetic';
+  scoreClock += dt;
+  if (scoreClock >= 35) {
+    const points = Math.floor(scoreClock / 35);
+    addScore(points);
+    scoreClock -= points * 35;
+  }
+}
+function roundRect(context, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+  context.fill();
+}
+
+/* NEON HOPPERS */
+function moveHopper(clientX) {
+  if (!running || mode !== 'hop') return;
+  const rect = canvas.getBoundingClientRect();
+  player.x = clamp(clientX - rect.left, player.width / 2, canvas.clientWidth - player.width / 2);
+}
+function updateHop(width, height, dt) {
+  ctx.fillStyle = '#111d37';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#314568';
+  for (let i = 0; i < 18; i++) {
+    const sx = (i * 73 + tick * 0.18) % (width + 4);
+    const sy = (i * 47) % height;
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+  const gravity = 0.34;
+  const jumpVelocity = -8.6;
+  const previousBottom = player.y + player.height;
+  player.vy += gravity * dt;
+  player.y += player.vy * dt;
+  if (player.vy > 0) {
+    for (const platform of items) {
+      const overlapsX = player.x + player.width / 2 > platform.x && player.x - player.width / 2 < platform.x + platform.w;
+      const currentBottom = player.y + player.height;
+      const crossedTop = previousBottom <= platform.y + 2 && currentBottom >= platform.y;
+      if (overlapsX && crossedTop) {
+        player.y = platform.y - player.height;
+        player.vy = platform.jumpPad ? -15.5 : jumpVelocity;
+        if (!platform.floor && !platform.scored) {
+          platform.scored = true;
+          addScore();
+        }
+        break;
+      }
+    }
+  }
+  const cameraLine = height * 0.42;
+  if (player.y < cameraLine) {
+    const shift = cameraLine - player.y;
+    player.y = cameraLine;
+    for (const platform of items) platform.y += shift;
+  }
+  let highest = Math.min(...items.map(platform => platform.y));
+  while (highest > -90) {
+    const id = nextPlatformId++;
+    const platformWidth = 62 + (id % 3) * 5;
+    highest -= 81 + Math.random() * 7;
+    const x = Math.random() * Math.max(1, width - platformWidth);
+    items.push({x, y:highest, w:platformWidth, h:9, scored:false, jumpPad:Math.random()<0.14, id});
+  }
+  items = items.filter(platform => platform.y < height + 24);
+  for (const platform of items) {
+    ctx.fillStyle = platform.floor ? '#b7ff72' : platform.jumpPad ? '#ffcf55' : '#55e6ff';
+    ctx.shadowColor = platform.floor ? '#b7ff72' : platform.jumpPad ? '#ffcf55' : '#55e6ff';
+    ctx.shadowBlur = platform.jumpPad ? 18 : 12;
+    ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
+    if (platform.jumpPad) {
+      ctx.fillStyle = '#fff2bd';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('↑↑', platform.x + platform.w / 2, platform.y - 5);
+    }
+  }
+  ctx.shadowBlur = 0;
+  ctx.font = '29px system-ui, Apple Color Emoji, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🟩', player.x, player.y + player.height);
+  if (player.y > height + 30) finishGame();
+}
+
+/* RED LIGHT, GREEN LIGHT */
+function announceLight(message) {
+  lightLastMessage = message;
+  ui.hint.textContent = message;
+  try {
+    if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+  } catch (_) { /* The on-screen signal remains available if speech is unsupported. */ }
+}
+function setLightMoving(shouldMove) {
+  if (!running || paused || mode !== 'light') return;
+  if (shouldMove && lightState === 'red') {
+    finishGame();
+    return;
+  }
+  lightMoving = shouldMove;
+  if (ui.go) ui.go.textContent = shouldMove ? 'MOVING…' : 'HOLD TO GO';
+}
+function updateLight(width, height, dt, timestamp) {
+  const now = timestamp || performance.now();
+  if (now >= lightChangeAt) {
+    if (lightState === 'green') {
+      lightState = 'red';
+      lightDeadline = lightMoving ? now + 500 : 0;
+      announceLight('RED LIGHT! STOP!');
+      lightChangeAt = now + 1350 + Math.random() * 850;
+    } else {
+      lightState = 'green';
+      lightDeadline = 0;
+      announceLight('GREEN LIGHT! GO!');
+      lightChangeAt = now + 1700 + Math.random() * 1500;
+    }
+  }
+  if (lightState === 'red' && lightMoving && lightDeadline && now >= lightDeadline) {
+    finishGame();
+    return;
+  }
+  if (lightMoving) {
+    lightPlayerX += 22.5 * dt / 60;
+    if (lightPlayerX >= lightFinishX) {
+      addScore(1);
+      lightPlayerX = lightStartX;
+      lightMoving = false;
+      lightState = 'green';
+      lightDeadline = 0;
+      lightChangeAt = now + 1200 + Math.random() * 900;
+      if (ui.go) ui.go.textContent = 'HOLD TO GO';
+      announceLight('FINISH! +1 POINT! Press GO for another round.');
+    }
+  }
+  ctx.fillStyle = '#17253d';
+  ctx.fillRect(0, 0, width, height);
+  // Track and finish line.
+  ctx.fillStyle = '#263b59';
+  ctx.fillRect(0, height * 0.58, width, height * 0.28);
+  ctx.fillStyle = '#dbe7f7';
+  for (let x = 0; x < width; x += 34) ctx.fillRect(x, height * 0.71, 18, 3);
+  ctx.fillStyle = '#f7f9ff';
+  ctx.fillRect(lightFinishX + 5, height * 0.48, 5, height * 0.4);
+  for (let y = height * 0.48; y < height * 0.88; y += 16) {
+    ctx.fillStyle = (Math.floor(y / 16) % 2) ? '#11182b' : '#fff';
+    ctx.fillRect(lightFinishX + 10, y, 12, 8);
+  }
+  // Signal board.
+  ctx.fillStyle = '#0b1221';
+  roundRect(ctx, width * 0.5 - 42, 18, 84, 76, 12);
+  ctx.fillStyle = lightState === 'green' ? '#4dff87' : '#ff4c65';
+  ctx.beginPath();
+  ctx.arc(width * 0.5, 56, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(lightState === 'green' ? 'GREEN' : 'RED', width * 0.5, 118);
+  if (lightState === 'red' && lightMoving && lightDeadline) {
+    const remaining = Math.max(0, (lightDeadline - now) / 1000);
+    ctx.fillStyle = '#ff6578';
+    ctx.font = 'bold 24px system-ui, sans-serif';
+    ctx.fillText(`STOP! ${remaining.toFixed(1)}s`, width * 0.5, 151);
+  }
+  // Runner.
+  ctx.font = '34px system-ui, Apple Color Emoji, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.save();
+  ctx.translate(lightPlayerX, height * 0.68);
+  ctx.scale(-1, 1);
+  ctx.fillText('🏃', 0, 0);
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#dce8fb';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText('START', lightStartX, height * 0.9);
+  ctx.fillText('FINISH', lightFinishX + 18, height * 0.9);
+}
+
+/* Shared controls: this dispatch function is deliberately defined for all game modes. */
+function action(event) {
+  if (!running) return;
+  if (mode === 'flap') {
+    flapNow();
+  }
+}
+document.getElementById('roadUp').addEventListener('click', event => { event.stopPropagation(); if (running && mode === 'road') changeLane(-1); });
+document.getElementById('roadDown').addEventListener('click', event => { event.stopPropagation(); if (running && mode === 'road') changeLane(1); });
+ui.go.addEventListener('pointerdown', event => { event.preventDefault(); try { ui.go.setPointerCapture(event.pointerId); } catch (_) {} setLightMoving(true); });
+ui.go.addEventListener('pointerup', event => { event.preventDefault(); setLightMoving(false); });
+ui.go.addEventListener('pointercancel', () => setLightMoving(false));
+ui.go.addEventListener('lostpointercapture', () => setLightMoving(false));
+canvas.addEventListener('pointerdown', event => {
+  if (!running) return;
+  event.preventDefault();
+  if (mode === 'hop') {
+    dragging = true;
+    moveHopper(event.clientX);
+  } else if (mode === 'flap') {
+    action(event);
+  }
+  try { canvas.setPointerCapture(event.pointerId); } catch (_) { /* Pointer capture is optional. */ }
+});
+canvas.addEventListener('pointermove', event => {
+  if (mode === 'hop' && running && dragging) {
+    event.preventDefault();
+    moveHopper(event.clientX);
+  }
+});
+canvas.addEventListener('pointerup', () => { dragging = false; });
+canvas.addEventListener('pointercancel', () => { dragging = false; });
+canvas.addEventListener('lostpointercapture', () => { dragging = false; });
+window.addEventListener('keydown', event => {
+  if (!running) return;
+  if (mode === 'flap' && (event.code === 'Space' || event.code === 'ArrowUp')) {
+    event.preventDefault();
+    flapNow();
+  } else if (mode === 'road') {
+    if (event.code === 'ArrowUp' || event.code === 'KeyW') { event.preventDefault(); changeLane(-1); }
+    if (event.code === 'ArrowDown' || event.code === 'KeyS') { event.preventDefault(); changeLane(1); }
+  } else if (mode === 'light') {
+    if (event.code === 'Space' || event.code === 'ArrowUp') { event.preventDefault(); setLightMoving(true); }
+  } else if (mode === 'hop') {
+    if (event.code === 'ArrowLeft' || event.code === 'KeyA') { event.preventDefault(); player.x = clamp(player.x - 28, 14, canvas.clientWidth - 14); }
+    if (event.code === 'ArrowRight' || event.code === 'KeyD') { event.preventDefault(); player.x = clamp(player.x + 28, 14, canvas.clientWidth - 14); }
+  }
+});
+window.addEventListener('keyup', event => {
+  if (mode === 'light' && (event.code === 'Space' || event.code === 'ArrowUp')) {
+    event.preventDefault();
+    setLightMoving(false);
+  }
+});
+window.addEventListener('blur', () => { if (mode === 'light') setLightMoving(false); });
+window.addEventListener('resize', () => {
+  if (!ui.gamebox.classList.contains('show')) return;
+  const {width, height} = canvasSize();
+  if (!running) drawIntro(width, height);
+});
+window.addEventListener('pagehide', stopLoop);
+</script>
+</body>
+</html>
